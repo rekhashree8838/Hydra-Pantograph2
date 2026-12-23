@@ -20,14 +20,20 @@ export class Renderer {
 
   /**
    * Renders the current frame.
-   * @param {{ elapsedTime: number, fps: number }} state
+   * @param {{ elapsedTime: number, fps: number, packagesCollected: number, totalPackages: number }} state
    * @param {import("../entities/Courier.js").Courier} courier
+   * @param {Array<import("../entities/Package.js").Package>} packages
    */
-  render(state, courier) {
+  render(state, courier, packages) {
     const { ctx } = this;
     const { COLORS } = CONFIG;
 
     this.environment.render(ctx, state.elapsedTime);
+
+    for (const pkg of packages) {
+      pkg.draw(ctx, state.elapsedTime);
+    }
+
     courier.draw(ctx);
 
     // Basic HUD / status text
@@ -37,6 +43,10 @@ export class Renderer {
 
     ctx.fillStyle = COLORS.ACCENT;
     ctx.font = "14px monospace";
-    ctx.fillText(`FPS: ${state.fps} | Time: ${state.elapsedTime.toFixed(1)}s`, 24, 62);
+    ctx.fillText(
+      `Packages: ${state.packagesCollected}/${state.totalPackages} | FPS: ${state.fps} | Time: ${state.elapsedTime.toFixed(1)}s`,
+      24,
+      62
+    );
   }
 }

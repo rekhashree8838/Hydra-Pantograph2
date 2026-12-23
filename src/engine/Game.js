@@ -1,5 +1,6 @@
 import { CONFIG } from "../config.js";
 import { Courier } from "../entities/Courier.js";
+import { Package } from "../entities/Package.js";
 import { InputHandler } from "./InputHandler.js";
 import { Renderer } from "./Renderer.js";
 
@@ -13,8 +14,13 @@ export class Game {
   constructor(canvas) {
     this.renderer = new Renderer(canvas);
     this.input = new InputHandler();
-    const firstRoof = this.renderer.environment.rooftops[0];
+    const rooftops = this.renderer.environment.rooftops;
+    const firstRoof = rooftops[0];
     this.courier = new Courier(firstRoof.x + 60, firstRoof.y - 42);
+
+    this.packages = rooftops.slice(1).map((roof) => {
+      return new Package(roof.x + Math.floor(roof.w / 2) - 11, roof.y - 26);
+    });
 
     this.isRunning = false;
     this.lastTimestamp = 0;
@@ -23,6 +29,8 @@ export class Game {
     this.state = {
       elapsedTime: 0,
       fps: 0,
+      packagesCollected: 0,
+      totalPackages: this.packages.length,
     };
 
     this._frameCount = 0;
@@ -77,6 +85,12 @@ export class Game {
     this.state.elapsedTime += dt;
     this.courier.update(dt, this.renderer.environment.rooftops, this.input);
 
+    for (const pkg of this.packages) {
+      if (pkg.checkCollision(this.courier)) {
+        this.state.packagesCollected += 1;
+      }
+    }
+
     this._frameCount += 1;
     this._fpsTimer += dt;
     if (this._fpsTimer >= 1) {
@@ -90,6 +104,6 @@ export class Game {
    * Renders the current game state.
    */
   render() {
-    this.renderer.render(this.state, this.courier);
+    this.renderer.render(this.state, this.courier, this.packages);
   }
 }
