@@ -20,16 +20,28 @@ export class Renderer {
 
   /**
    * Renders the current frame.
-   * @param {{ elapsedTime: number, fps: number, packagesCollected: number, totalPackages: number }} state
+   * @param {{
+   *   elapsedTime: number,
+   *   fps: number,
+   *   packagesCollected: number,
+   *   packagesDelivered: number,
+   *   totalPackages: number,
+   *   deliveryMessage: { text: string, timer: number } | null
+   * }} state
    * @param {import("../entities/Courier.js").Courier} courier
    * @param {Array<import("../entities/Package.js").Package>} packages
    * @param {Array<import("../entities/Package.js").PickupEffect>} pickupEffects
+   * @param {Array<import("../entities/DeliveryZone.js").DeliveryZone>} deliveryZones
    */
-  render(state, courier, packages, pickupEffects = []) {
+  render(state, courier, packages, pickupEffects = [], deliveryZones = []) {
     const { ctx } = this;
-    const { COLORS } = CONFIG;
+    const { CANVAS_WIDTH: width, COLORS } = CONFIG;
 
     this.environment.render(ctx, state.elapsedTime);
+
+    for (const zone of deliveryZones) {
+      zone.draw(ctx, state.elapsedTime);
+    }
 
     for (const pkg of packages) {
       pkg.draw(ctx, state.elapsedTime);
@@ -49,9 +61,26 @@ export class Renderer {
     ctx.fillStyle = COLORS.ACCENT;
     ctx.font = "14px monospace";
     ctx.fillText(
-      `Packages: ${state.packagesCollected}/${state.totalPackages} | FPS: ${state.fps} | Time: ${state.elapsedTime.toFixed(1)}s`,
+      `Delivered: ${state.packagesDelivered}/${state.totalPackages} | Carrying: ${courier.carriedPackages} | FPS: ${state.fps}`,
       24,
       62
     );
+
+    // Successful delivery banner
+    if (state.deliveryMessage) {
+      const alpha = Math.min(state.deliveryMessage.timer, 1);
+      ctx.save();
+      ctx.fillStyle = `rgba(6, 95, 70, ${(0.88 * alpha).toFixed(2)})`;
+      ctx.fillRect(width / 2 - 140, 22, 280, 38);
+      ctx.strokeStyle = `rgba(52, 211, 153, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(width / 2 - 140, 22, 280, 38);
+
+      ctx.fillStyle = `rgba(236, 253, 245, ${alpha.toFixed(2)})`;
+      ctx.font = "bold 16px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.deliveryMessage.text, width / 2, 47);
+      ctx.restore();
+    }
   }
 }

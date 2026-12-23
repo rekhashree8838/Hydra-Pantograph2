@@ -1,5 +1,6 @@
 import { CONFIG } from "../config.js";
 import { Courier } from "../entities/Courier.js";
+import { DeliveryZone } from "../entities/DeliveryZone.js";
 import { Package, PickupEffect } from "../entities/Package.js";
 import { InputHandler } from "./InputHandler.js";
 import { Renderer } from "./Renderer.js";
@@ -23,6 +24,11 @@ export class Game {
     });
     this.pickupEffects = [];
 
+    const lastRoof = rooftops[rooftops.length - 1];
+    this.deliveryZones = [
+      new DeliveryZone(lastRoof.x + lastRoof.w - 70, lastRoof.y),
+    ];
+
     this.isRunning = false;
     this.lastTimestamp = 0;
     this.rafId = null;
@@ -31,7 +37,9 @@ export class Game {
       elapsedTime: 0,
       fps: 0,
       packagesCollected: 0,
+      packagesDelivered: 0,
       totalPackages: this.packages.length,
+      deliveryMessage: null,
     };
 
     this._frameCount = 0;
@@ -98,6 +106,24 @@ export class Game {
     this.packages = this.packages.filter((pkg) => !pkg.collected);
     this.pickupEffects = this.pickupEffects.filter((effect) => effect.update(dt));
 
+    for (const zone of this.deliveryZones) {
+      const delivered = zone.checkDelivery(this.courier);
+      if (delivered > 0) {
+        this.state.packagesDelivered += delivered;
+        this.state.deliveryMessage = {
+          text: delivered === 1 ? "Package Delivered!" : `${delivered} Packages Delivered!`,
+          timer: 2.2,
+        };
+      }
+    }
+
+    if (this.state.deliveryMessage) {
+      this.state.deliveryMessage.timer -= dt;
+      if (this.state.deliveryMessage.timer <= 0) {
+        this.state.deliveryMessage = null;
+      }
+    }
+
     this._frameCount += 1;
     this._fpsTimer += dt;
     if (this._fpsTimer >= 1) {
@@ -111,6 +137,12 @@ export class Game {
    * Renders the current game state.
    */
   render() {
-    this.renderer.render(this.state, this.courier, this.packages, this.pickupEffects);
+    this.renderer.render(
+      this.state,
+      this.courier,
+      this.packages,
+      this.pickupEffects,
+      this.deliveryZones
+    );
   }
 }
