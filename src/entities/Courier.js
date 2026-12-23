@@ -105,6 +105,9 @@ export class Courier {
         this.y = roof.y - this.height;
         this.vy = 0;
         this.onGround = true;
+        if (roof.dx) {
+          this.x += roof.dx;
+        }
         break;
       }
     }

@@ -15,19 +15,6 @@ export class Game {
   constructor(canvas) {
     this.renderer = new Renderer(canvas);
     this.input = new InputHandler();
-    const rooftops = this.renderer.environment.rooftops;
-    const firstRoof = rooftops[0];
-    this.courier = new Courier(firstRoof.x + 60, firstRoof.y - 42);
-
-    this.packages = rooftops.slice(1).map((roof) => {
-      return new Package(roof.x + Math.floor(roof.w / 2) - 11, roof.y - 26);
-    });
-    this.pickupEffects = [];
-
-    const lastRoof = rooftops[rooftops.length - 1];
-    this.deliveryZones = [
-      new DeliveryZone(lastRoof.x + lastRoof.w - 70, lastRoof.y),
-    ];
 
     this.isRunning = false;
     this.lastTimestamp = 0;
@@ -41,13 +28,52 @@ export class Game {
       timeRemaining: 60,
       packagesCollected: 0,
       packagesDelivered: 0,
-      totalPackages: this.packages.length,
+      totalPackages: 0,
       deliveryMessage: null,
     };
+
+    this.loadLevel(1);
 
     this._frameCount = 0;
     this._fpsTimer = 0;
     this._loop = this._loop.bind(this);
+  }
+
+  /**
+   * Initializes or transitions to the specified level.
+   * @param {number} levelNumber
+   */
+  loadLevel(levelNumber) {
+    this.renderer.environment.loadLevel(levelNumber);
+    const rooftops = this.renderer.environment.rooftops;
+    const firstRoof = rooftops[0];
+
+    this.courier = new Courier(firstRoof.x + 40, firstRoof.y - 42);
+
+    if (levelNumber === 2) {
+      this.packages = [
+        new Package(rooftops[1].x + 40, rooftops[1].y - 26),
+        new Package(rooftops[2].x + 46, rooftops[2].y - 26),
+        new Package(rooftops[3].x + 36, rooftops[3].y - 26),
+      ];
+      this.state.timeRemaining = 75;
+    } else {
+      this.packages = rooftops.slice(1).map((roof) => {
+        return new Package(roof.x + Math.floor(roof.w / 2) - 11, roof.y - 26);
+      });
+      this.state.timeRemaining = 60;
+    }
+
+    this.pickupEffects = [];
+    const lastRoof = rooftops[rooftops.length - 1];
+    this.deliveryZones = [
+      new DeliveryZone(lastRoof.x + lastRoof.w - 70, lastRoof.y),
+    ];
+
+    this.state.level = levelNumber;
+    this.state.packagesCollected = 0;
+    this.state.packagesDelivered = 0;
+    this.state.totalPackages = this.packages.length;
   }
 
   /**
@@ -96,6 +122,7 @@ export class Game {
   update(dt) {
     this.state.elapsedTime += dt;
     this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
+    this.renderer.environment.update(this.state.elapsedTime);
     this.courier.update(dt, this.renderer.environment.rooftops, this.input);
 
     for (const pkg of this.packages) {
@@ -123,6 +150,14 @@ export class Game {
           text: delivered === 1 ? "Package Delivered!" : `${delivered} Packages Delivered!`,
           timer: 2.2,
         };
+
+        if (this.state.packagesDelivered >= this.state.totalPackages && this.state.level === 1) {
+          this.loadLevel(2);
+          this.state.deliveryMessage = {
+            text: "Level 2: Shifting Rooftops!",
+            timer: 2.5,
+          };
+        }
       }
     }
 

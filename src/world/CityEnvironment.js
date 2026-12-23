@@ -9,7 +9,71 @@ export class CityEnvironment {
     this.stars = this._createStars(48);
     this.farBuildings = this._createFarSkyline();
     this.midBuildings = this._createMidSkyline();
-    this.rooftops = this._createRooftops();
+    this.rooftops = [];
+    this.loadLevel(1);
+  }
+
+  /**
+   * Configures rooftop geometry for the given level.
+   * @param {number} level
+   */
+  loadLevel(level) {
+    if (level === 2) {
+      this.rooftops = [
+        { x: 0, w: 135, y: 425, props: ["ac"], dx: 0 },
+        {
+          x: 205,
+          baseX: 205,
+          w: 105,
+          y: 380,
+          baseY: 380,
+          moveX: 35,
+          speed: 1.6,
+          phase: 0,
+          props: ["vent"],
+          dx: 0,
+        },
+        { x: 400, w: 115, y: 325, props: ["waterTower"], dx: 0 },
+        {
+          x: 585,
+          baseX: 585,
+          w: 95,
+          y: 360,
+          baseY: 360,
+          moveY: 32,
+          speed: 2.0,
+          phase: 1.2,
+          props: [],
+          dx: 0,
+        },
+        { x: 765, w: 195, y: 310, props: ["antenna", "ac"], dx: 0 },
+      ];
+    } else {
+      this.rooftops = [
+        { x: 0, w: 210, y: 410, props: ["ac"], dx: 0 },
+        { x: 245, w: 175, y: 390, props: ["vent"], dx: 0 },
+        { x: 460, w: 185, y: 365, props: ["waterTower"], dx: 0 },
+        { x: 685, w: 130, y: 385, props: ["ac"], dx: 0 },
+        { x: 850, w: 110, y: 365, props: ["antenna"], dx: 0 },
+      ];
+    }
+  }
+
+  /**
+   * Updates shifting rooftop platforms.
+   * @param {number} elapsedTime
+   */
+  update(elapsedTime) {
+    for (const roof of this.rooftops) {
+      const prevX = roof.x;
+      if (roof.moveX) {
+        roof.x = roof.baseX + Math.sin(elapsedTime * roof.speed + roof.phase) * roof.moveX;
+      }
+      if (roof.moveY) {
+        roof.y = roof.baseY + Math.sin(elapsedTime * roof.speed + roof.phase) * roof.moveY;
+      }
+      roof.dx = roof.x - prevX;
+    }
   }
 
   /**
