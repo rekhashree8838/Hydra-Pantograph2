@@ -36,6 +36,9 @@ export class Game {
     this.state = {
       elapsedTime: 0,
       fps: 0,
+      level: 1,
+      score: 0,
+      timeRemaining: 60,
       packagesCollected: 0,
       packagesDelivered: 0,
       totalPackages: this.packages.length,
@@ -92,11 +95,13 @@ export class Game {
    */
   update(dt) {
     this.state.elapsedTime += dt;
+    this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
     this.courier.update(dt, this.renderer.environment.rooftops, this.input);
 
     for (const pkg of this.packages) {
       if (pkg.checkCollision(this.courier)) {
         this.state.packagesCollected += 1;
+        this.state.score += 100;
         this.courier.carriedPackages += 1;
         this.pickupEffects.push(
           new PickupEffect(pkg.x + pkg.width / 2, pkg.y + pkg.height / 2)
@@ -110,6 +115,7 @@ export class Game {
       const delivered = zone.checkDelivery(this.courier);
       if (delivered > 0) {
         this.state.packagesDelivered += delivered;
+        this.state.score += delivered * 250;
         this.pickupEffects.push(
           new DeliveryEffect(zone.x + zone.width / 2, zone.groundY - 18)
         );
