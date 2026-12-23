@@ -66,10 +66,11 @@ export class CityEnvironment {
 
   _createRooftops() {
     return [
-      { x: 0, w: 230, y: 400, props: ["ac", "antenna"] },
-      { x: 285, w: 210, y: 370, props: ["waterTower", "vent"] },
-      { x: 555, w: 190, y: 410, props: ["ac"] },
-      { x: 800, w: 160, y: 360, props: ["antenna", "vent"] },
+      { x: 0, w: 185, y: 420, props: ["ac", "antenna"] },
+      { x: 235, w: 140, y: 375, props: ["vent"] },
+      { x: 425, w: 175, y: 335, props: ["waterTower"] },
+      { x: 650, w: 120, y: 395, props: ["ac"] },
+      { x: 820, w: 140, y: 355, props: ["antenna", "vent"] },
     ];
   }
 
