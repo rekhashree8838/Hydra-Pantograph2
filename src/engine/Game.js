@@ -1,5 +1,6 @@
 import { CONFIG } from "../config.js";
 import { Courier } from "../entities/Courier.js";
+import { InputHandler } from "./InputHandler.js";
 import { Renderer } from "./Renderer.js";
 
 /**
@@ -11,6 +12,7 @@ export class Game {
    */
   constructor(canvas) {
     this.renderer = new Renderer(canvas);
+    this.input = new InputHandler();
     const firstRoof = this.renderer.environment.rooftops[0];
     this.courier = new Courier(firstRoof.x + 60, firstRoof.y - 42);
 
@@ -73,7 +75,7 @@ export class Game {
    */
   update(dt) {
     this.state.elapsedTime += dt;
-    this.courier.update(dt, this.renderer.environment.rooftops);
+    this.courier.update(dt, this.renderer.environment.rooftops, this.input);
 
     this._frameCount += 1;
     this._fpsTimer += dt;

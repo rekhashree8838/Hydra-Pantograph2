@@ -29,8 +29,29 @@ export class Courier {
    * Updates courier physics and resolves rooftop platform collisions.
    * @param {number} dt
    * @param {Array<{ x: number, y: number, w: number }>} rooftops
+   * @param {import("../engine/InputHandler.js").InputHandler} [input]
    */
-  update(dt, rooftops) {
+  update(dt, rooftops, input) {
+    if (input) {
+      const moveLeft = input.isLeft();
+      const moveRight = input.isRight();
+
+      if (moveLeft && !moveRight) {
+        this.vx = -this.speed;
+        this.facing = -1;
+      } else if (moveRight && !moveLeft) {
+        this.vx = this.speed;
+        this.facing = 1;
+      } else {
+        this.vx = 0;
+      }
+
+      if (input.isJumpPressed() && this.onGround) {
+        this.vy = this.jumpForce;
+        this.onGround = false;
+      }
+    }
+
     // Apply gravity
     this.vy += this.gravity * dt;
 
@@ -44,6 +65,17 @@ export class Courier {
       this.x = 0;
     } else if (this.x + this.width > CONFIG.CANVAS_WIDTH) {
       this.x = CONFIG.CANVAS_WIDTH - this.width;
+    }
+
+    // Respawn on first rooftop if fallen below the screen
+    if (this.y > CONFIG.CANVAS_HEIGHT + 60 && rooftops.length > 0) {
+      const firstRoof = rooftops[0];
+      this.x = firstRoof.x + 60;
+      this.y = firstRoof.y - this.height;
+      this.vx = 0;
+      this.vy = 0;
+      this.onGround = true;
+      return;
     }
 
     // Resolve landing on rooftops
