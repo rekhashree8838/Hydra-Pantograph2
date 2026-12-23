@@ -69,3 +69,51 @@ export class Package {
     ctx.fillRect(x + 3, y + 9, 5, 5);
   }
 }
+
+/**
+ * Short-lived visual burst shown when a package is collected.
+ */
+export class PickupEffect {
+  /**
+   * @param {number} x
+   * @param {number} y
+   */
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.age = 0;
+    this.duration = 0.6;
+  }
+
+  /**
+   * @param {number} dt
+   * @returns {boolean} True while still active.
+   */
+  update(dt) {
+    this.age += dt;
+    return this.age < this.duration;
+  }
+
+  /**
+   * @param {CanvasRenderingContext2D} ctx
+   */
+  draw(ctx) {
+    const t = Math.min(this.age / this.duration, 1);
+    const alpha = 1 - t;
+    const rise = t * 24;
+    const radius = 10 + t * 18;
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(254, 243, 199, ${alpha.toFixed(2)})`;
+    ctx.font = "bold 14px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("+1", this.x, this.y - 8 - rise);
+    ctx.restore();
+  }
+}

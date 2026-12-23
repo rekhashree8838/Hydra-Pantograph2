@@ -23,8 +23,9 @@ export class Renderer {
    * @param {{ elapsedTime: number, fps: number, packagesCollected: number, totalPackages: number }} state
    * @param {import("../entities/Courier.js").Courier} courier
    * @param {Array<import("../entities/Package.js").Package>} packages
+   * @param {Array<import("../entities/Package.js").PickupEffect>} pickupEffects
    */
-  render(state, courier, packages) {
+  render(state, courier, packages, pickupEffects = []) {
     const { ctx } = this;
     const { COLORS } = CONFIG;
 
@@ -32,6 +33,10 @@ export class Renderer {
 
     for (const pkg of packages) {
       pkg.draw(ctx, state.elapsedTime);
+    }
+
+    for (const effect of pickupEffects) {
+      effect.draw(ctx);
     }
 
     courier.draw(ctx);

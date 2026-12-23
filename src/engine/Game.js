@@ -1,6 +1,6 @@
 import { CONFIG } from "../config.js";
 import { Courier } from "../entities/Courier.js";
-import { Package } from "../entities/Package.js";
+import { Package, PickupEffect } from "../entities/Package.js";
 import { InputHandler } from "./InputHandler.js";
 import { Renderer } from "./Renderer.js";
 
@@ -21,6 +21,7 @@ export class Game {
     this.packages = rooftops.slice(1).map((roof) => {
       return new Package(roof.x + Math.floor(roof.w / 2) - 11, roof.y - 26);
     });
+    this.pickupEffects = [];
 
     this.isRunning = false;
     this.lastTimestamp = 0;
@@ -88,8 +89,13 @@ export class Game {
     for (const pkg of this.packages) {
       if (pkg.checkCollision(this.courier)) {
         this.state.packagesCollected += 1;
+        this.pickupEffects.push(
+          new PickupEffect(pkg.x + pkg.width / 2, pkg.y + pkg.height / 2)
+        );
       }
     }
+    this.packages = this.packages.filter((pkg) => !pkg.collected);
+    this.pickupEffects = this.pickupEffects.filter((effect) => effect.update(dt));
 
     this._frameCount += 1;
     this._fpsTimer += dt;
@@ -104,6 +110,6 @@ export class Game {
    * Renders the current game state.
    */
   render() {
-    this.renderer.render(this.state, this.courier, this.packages);
+    this.renderer.render(this.state, this.courier, this.packages, this.pickupEffects);
   }
 }
