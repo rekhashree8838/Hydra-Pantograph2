@@ -10,6 +10,7 @@ export class CityEnvironment {
     this.farBuildings = this._createFarSkyline();
     this.midBuildings = this._createMidSkyline();
     this.rooftops = [];
+    this.hazards = [];
     this.loadLevel(1);
   }
 
@@ -48,6 +49,10 @@ export class CityEnvironment {
         },
         { x: 765, w: 195, y: 310, props: ["antenna", "ac"], dx: 0 },
       ];
+      this.hazards = [
+        { x: 482, y: 325 - 14, w: 24, h: 14 },
+        { x: 790, y: 310 - 14, w: 24, h: 14 },
+      ];
     } else {
       this.rooftops = [
         { x: 0, w: 210, y: 410, props: ["ac"], dx: 0 },
@@ -56,6 +61,7 @@ export class CityEnvironment {
         { x: 685, w: 130, y: 385, props: ["ac"], dx: 0 },
         { x: 850, w: 110, y: 365, props: ["antenna"], dx: 0 },
       ];
+      this.hazards = [];
     }
   }
 
@@ -148,6 +154,26 @@ export class CityEnvironment {
     this._drawFarSkyline(ctx);
     this._drawMidSkyline(ctx, elapsedTime);
     this._drawRooftops(ctx);
+    this._drawHazards(ctx, elapsedTime);
+  }
+
+  _drawHazards(ctx, elapsedTime) {
+    const pulse = 0.6 + 0.4 * Math.sin(elapsedTime * 8);
+    for (const h of this.hazards) {
+      // Hazard base
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(h.x, h.y + h.h - 5, h.w, 5);
+      // Glowing electric/steam spikes
+      ctx.fillStyle = `rgba(239, 68, 68, ${pulse.toFixed(2)})`;
+      for (let sx = h.x + 2; sx < h.x + h.w - 2; sx += 6) {
+        ctx.beginPath();
+        ctx.moveTo(sx, h.y + h.h - 5);
+        ctx.lineTo(sx + 3, h.y);
+        ctx.lineTo(sx + 6, h.y + h.h - 5);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
   }
 
   _drawSky(ctx, elapsedTime) {

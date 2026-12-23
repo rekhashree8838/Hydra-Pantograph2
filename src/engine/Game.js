@@ -24,6 +24,7 @@ export class Game {
       elapsedTime: 0,
       fps: 0,
       status: "playing", // "playing" | "lost" | "won"
+      lossReason: "",
       level: 1,
       score: 0,
       timeRemaining: 60,
@@ -73,6 +74,7 @@ export class Game {
 
     this.state.level = levelNumber;
     this.state.status = "playing";
+    this.state.lossReason = "";
     this.state.packagesCollected = 0;
     this.state.packagesDelivered = 0;
     this.state.totalPackages = this.packages.length;
@@ -140,12 +142,34 @@ export class Game {
     this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
     if (this.state.timeRemaining <= 0 && this.state.packagesDelivered < this.state.totalPackages) {
       this.state.status = "lost";
+      this.state.lossReason = "Time's up! Delivery incomplete.";
       this._updateFps(dt);
       return;
     }
 
     this.renderer.environment.update(this.state.elapsedTime);
     this.courier.update(dt, this.renderer.environment.rooftops, this.input);
+
+    if (this.courier.fellOff) {
+      this.state.status = "lost";
+      this.state.lossReason = "You fell off the rooftops!";
+      this._updateFps(dt);
+      return;
+    }
+
+    for (const h of this.renderer.environment.hazards) {
+      const hit =
+        this.courier.x < h.x + h.w &&
+        this.courier.x + this.courier.width > h.x &&
+        this.courier.y < h.y + h.h &&
+        this.courier.y + this.courier.height > h.y;
+      if (hit) {
+        this.state.status = "lost";
+        this.state.lossReason = "Hit a rooftop hazard!";
+        this._updateFps(dt);
+        return;
+      }
+    }
 
     for (const pkg of this.packages) {
       if (pkg.checkCollision(this.courier)) {

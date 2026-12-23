@@ -23,6 +23,7 @@ export class Courier {
 
     this.facing = 1; // 1 = right, -1 = left
     this.onGround = false;
+    this.fellOff = false;
     this.animState = "idle"; // "idle" | "running" | "jumping"
     this.runTimer = 0;
     this.idleTimer = 0;
@@ -82,14 +83,9 @@ export class Courier {
     const prevBottom = this.y + this.height;
     this.y += this.vy * dt;
 
-    // Respawn on first rooftop if fallen below the screen
-    if (this.y > CONFIG.CANVAS_HEIGHT + 60 && rooftops.length > 0) {
-      const firstRoof = rooftops[0];
-      this.x = firstRoof.x + 60;
-      this.y = firstRoof.y - this.height;
-      this.vx = 0;
-      this.vy = 0;
-      this.onGround = true;
+    // Detect falling off the rooftops
+    if (this.y > CONFIG.CANVAS_HEIGHT + 40) {
+      this.fellOff = true;
       return;
     }
 
