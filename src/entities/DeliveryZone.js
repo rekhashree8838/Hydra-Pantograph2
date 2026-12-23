@@ -69,3 +69,54 @@ export class DeliveryZone {
     ctx.textAlign = "left";
   }
 }
+
+/**
+ * Celebratory emerald burst effect when packages are delivered.
+ */
+export class DeliveryEffect {
+  /**
+   * @param {number} x
+   * @param {number} y
+   */
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.age = 0;
+    this.duration = 0.8;
+  }
+
+  /**
+   * @param {number} dt
+   * @returns {boolean}
+   */
+  update(dt) {
+    this.age += dt;
+    return this.age < this.duration;
+  }
+
+  /**
+   * @param {CanvasRenderingContext2D} ctx
+   */
+  draw(ctx) {
+    const t = Math.min(this.age / this.duration, 1);
+    const alpha = 1 - t;
+    const radius = 14 + t * 32;
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(52, 211, 153, ${alpha.toFixed(2)})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Radiating sparks
+    ctx.fillStyle = `rgba(167, 243, 208, ${alpha.toFixed(2)})`;
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2 + t * 2;
+      const sx = this.x + Math.cos(angle) * (radius * 0.85);
+      const sy = this.y + Math.sin(angle) * (radius * 0.85);
+      ctx.fillRect(Math.round(sx) - 2, Math.round(sy) - 2, 4, 4);
+    }
+    ctx.restore();
+  }
+}

@@ -1,6 +1,6 @@
 import { CONFIG } from "../config.js";
 import { Courier } from "../entities/Courier.js";
-import { DeliveryZone } from "../entities/DeliveryZone.js";
+import { DeliveryEffect, DeliveryZone } from "../entities/DeliveryZone.js";
 import { Package, PickupEffect } from "../entities/Package.js";
 import { InputHandler } from "./InputHandler.js";
 import { Renderer } from "./Renderer.js";
@@ -110,6 +110,9 @@ export class Game {
       const delivered = zone.checkDelivery(this.courier);
       if (delivered > 0) {
         this.state.packagesDelivered += delivered;
+        this.pickupEffects.push(
+          new DeliveryEffect(zone.x + zone.width / 2, zone.groundY - 18)
+        );
         this.state.deliveryMessage = {
           text: delivered === 1 ? "Package Delivered!" : `${delivered} Packages Delivered!`,
           timer: 2.2,
