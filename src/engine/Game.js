@@ -58,9 +58,9 @@ export class Game {
 
     if (levelNumber === 2) {
       this.packages = [
-        new Package(rooftops[1].x + 40, rooftops[1].y - 26),
-        new Package(rooftops[2].x + 46, rooftops[2].y - 26),
-        new Package(rooftops[3].x + 36, rooftops[3].y - 26),
+        new Package(rooftops[1].x + 40, rooftops[1].y - 26, rooftops[1]),
+        new Package(rooftops[2].x + 16, rooftops[2].y - 26, rooftops[2]),
+        new Package(rooftops[3].x + 36, rooftops[3].y - 26, rooftops[3]),
       ];
       this.state.timeRemaining = 75;
     } else {
@@ -201,6 +201,7 @@ export class Game {
     }
 
     for (const pkg of this.packages) {
+      pkg.update();
       if (pkg.checkCollision(this.courier)) {
         this.state.packagesCollected += 1;
         this.state.score += 100;

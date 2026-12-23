@@ -5,14 +5,26 @@ export class Package {
   /**
    * @param {number} x
    * @param {number} y
+   * @param {object} [platform] - Optional moving rooftop to ride on.
    */
-  constructor(x, y) {
+  constructor(x, y, platform = null) {
     this.x = x;
     this.y = y;
     this.width = 22;
     this.height = 20;
     this.collected = false;
     this.bobPhase = x * 0.05;
+    this.platform = platform;
+  }
+
+  /**
+   * Keeps the package aligned with its host platform if it moves.
+   */
+  update() {
+    if (this.platform) {
+      if (this.platform.dx) this.x += this.platform.dx;
+      if (this.platform.dy) this.y += this.platform.dy;
+    }
   }
 
   /**

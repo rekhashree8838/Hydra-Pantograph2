@@ -34,7 +34,7 @@ export class CityEnvironment {
           props: ["vent"],
           dx: 0,
         },
-        { x: 400, w: 115, y: 325, props: ["waterTower"], dx: 0 },
+        { x: 400, w: 115, y: 325, props: [], dx: 0, dy: 0 },
         {
           x: 585,
           baseX: 585,
@@ -72,6 +72,7 @@ export class CityEnvironment {
   update(elapsedTime) {
     for (const roof of this.rooftops) {
       const prevX = roof.x;
+      const prevY = roof.y;
       if (roof.moveX) {
         roof.x = roof.baseX + Math.sin(elapsedTime * roof.speed + roof.phase) * roof.moveX;
       }
@@ -79,6 +80,7 @@ export class CityEnvironment {
         roof.y = roof.baseY + Math.sin(elapsedTime * roof.speed + roof.phase) * roof.moveY;
       }
       roof.dx = roof.x - prevX;
+      roof.dy = roof.y - prevY;
     }
   }
 
