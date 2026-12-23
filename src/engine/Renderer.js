@@ -21,12 +21,14 @@ export class Renderer {
   /**
    * Renders the current frame.
    * @param {{ elapsedTime: number, fps: number }} state
+   * @param {import("../entities/Courier.js").Courier} courier
    */
-  render(state) {
+  render(state, courier) {
     const { ctx } = this;
     const { COLORS } = CONFIG;
 
     this.environment.render(ctx, state.elapsedTime);
+    courier.draw(ctx);
 
     // Basic HUD / status text
     ctx.fillStyle = COLORS.TEXT;
