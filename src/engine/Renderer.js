@@ -56,6 +56,20 @@ export class Renderer {
     // Top HUD bar (positioned in upper sky, clear of rooftops)
     this._drawHUD(ctx, width, state, courier);
 
+    // Level 1 introductory control & objective hint
+    if (state.level === 1 && !state.deliveryMessage) {
+      ctx.save();
+      ctx.fillStyle = "rgba(226, 232, 240, 0.85)";
+      ctx.font = "12px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        "Move: A/D or Arrow Keys  |  Jump: Space / W / Up  |  Collect packages & deliver to DROP ZONE",
+        width / 2,
+        64
+      );
+      ctx.restore();
+    }
+
     // Successful delivery banner
     if (state.deliveryMessage) {
       const alpha = Math.min(state.deliveryMessage.timer, 1);
