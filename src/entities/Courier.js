@@ -19,6 +19,7 @@ export class Courier {
     this.speed = 240;
     this.gravity = 1400;
     this.jumpForce = -520;
+    this.maxFallSpeed = 850;
 
     this.facing = 1; // 1 = right, -1 = left
     this.onGround = false;
@@ -52,20 +53,31 @@ export class Courier {
       }
     }
 
-    // Apply gravity
-    this.vy += this.gravity * dt;
-
-    // Integrate position
+    // 1. Horizontal movement & side-wall collision
     this.x += this.vx * dt;
-    const prevBottom = this.y + this.height;
-    this.y += this.vy * dt;
 
-    // Keep within horizontal canvas bounds
     if (this.x < 0) {
       this.x = 0;
     } else if (this.x + this.width > CONFIG.CANVAS_WIDTH) {
       this.x = CONFIG.CANVAS_WIDTH - this.width;
     }
+
+    for (const roof of rooftops) {
+      const overlapsY = this.y + this.height > roof.y + 4;
+      const overlapsX = this.x + this.width > roof.x && this.x < roof.x + roof.w;
+      if (overlapsY && overlapsX) {
+        if (this.vx > 0) {
+          this.x = roof.x - this.width;
+        } else if (this.vx < 0) {
+          this.x = roof.x + roof.w;
+        }
+      }
+    }
+
+    // 2. Vertical movement (gravity + terminal velocity) & ground detection
+    this.vy = Math.min(this.vy + this.gravity * dt, this.maxFallSpeed);
+    const prevBottom = this.y + this.height;
+    this.y += this.vy * dt;
 
     // Respawn on first rooftop if fallen below the screen
     if (this.y > CONFIG.CANVAS_HEIGHT + 60 && rooftops.length > 0) {
@@ -84,7 +96,7 @@ export class Courier {
 
     for (const roof of rooftops) {
       const withinX = this.x + this.width > roof.x && this.x < roof.x + roof.w;
-      const crossedTop = prevBottom <= roof.y + 4 && nextBottom >= roof.y;
+      const crossedTop = prevBottom <= roof.y + 2 && nextBottom >= roof.y;
 
       if (withinX && this.vy >= 0 && crossedTop) {
         this.y = roof.y - this.height;
