@@ -23,6 +23,7 @@ export class Game {
     this.state = {
       elapsedTime: 0,
       fps: 0,
+      status: "playing", // "playing" | "lost" | "won"
       level: 1,
       score: 0,
       timeRemaining: 60,
@@ -71,6 +72,7 @@ export class Game {
     ];
 
     this.state.level = levelNumber;
+    this.state.status = "playing";
     this.state.packagesCollected = 0;
     this.state.packagesDelivered = 0;
     this.state.totalPackages = this.packages.length;
@@ -121,7 +123,27 @@ export class Game {
    */
   update(dt) {
     this.state.elapsedTime += dt;
+
+    if (this.state.status !== "playing") {
+      if (this.input.keys.has("KeyR") || this.input.keys.has("Enter")) {
+        if (this.state.status === "won") {
+          this.state.score = 0;
+          this.loadLevel(1);
+        } else {
+          this.loadLevel(this.state.level);
+        }
+      }
+      this._updateFps(dt);
+      return;
+    }
+
     this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
+    if (this.state.timeRemaining <= 0 && this.state.packagesDelivered < this.state.totalPackages) {
+      this.state.status = "lost";
+      this._updateFps(dt);
+      return;
+    }
+
     this.renderer.environment.update(this.state.elapsedTime);
     this.courier.update(dt, this.renderer.environment.rooftops, this.input);
 
@@ -151,12 +173,16 @@ export class Game {
           timer: 2.2,
         };
 
-        if (this.state.packagesDelivered >= this.state.totalPackages && this.state.level === 1) {
-          this.loadLevel(2);
-          this.state.deliveryMessage = {
-            text: "Level 2: Shifting Rooftops!",
-            timer: 2.5,
-          };
+        if (this.state.packagesDelivered >= this.state.totalPackages) {
+          if (this.state.level === 1) {
+            this.loadLevel(2);
+            this.state.deliveryMessage = {
+              text: "Level 2: Shifting Rooftops!",
+              timer: 2.5,
+            };
+          } else {
+            this.state.status = "won";
+          }
         }
       }
     }
@@ -168,6 +194,10 @@ export class Game {
       }
     }
 
+    this._updateFps(dt);
+  }
+
+  _updateFps(dt) {
     this._frameCount += 1;
     this._fpsTimer += dt;
     if (this._fpsTimer >= 1) {

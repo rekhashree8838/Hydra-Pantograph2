@@ -86,6 +86,35 @@ export class Renderer {
       ctx.fillText(state.deliveryMessage.text, width / 2, 80);
       ctx.restore();
     }
+
+    if (state.status === "lost" || state.status === "won") {
+      this._drawEndOverlay(ctx, width, CONFIG.CANVAS_HEIGHT, state);
+    }
+  }
+
+  _drawEndOverlay(ctx, width, height, state) {
+    const isWin = state.status === "won";
+    ctx.save();
+    ctx.fillStyle = "rgba(9, 13, 30, 0.78)";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = isWin ? "#34d399" : "#f87171";
+    ctx.font = "bold 36px system-ui, sans-serif";
+    ctx.fillText(isWin ? "ALL DELIVERIES COMPLETE!" : "TIME'S UP!", width / 2, height / 2 - 28);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 18px monospace";
+    ctx.fillText(`FINAL SCORE: ${state.score}`, width / 2, height / 2 + 12);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "14px monospace";
+    ctx.fillText(
+      isWin ? "Press R or Enter to Play Again" : "Press R or Enter to Retry Level",
+      width / 2,
+      height / 2 + 48
+    );
+    ctx.restore();
   }
 
   _drawHUD(ctx, width, state, courier) {
