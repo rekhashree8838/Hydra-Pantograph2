@@ -1,0 +1,40 @@
+import { CONFIG } from "../config.js";
+import { CityEnvironment } from "../world/CityEnvironment.js";
+
+/**
+ * Handles canvas configuration and 2D rendering passes.
+ */
+export class Renderer {
+  /**
+   * @param {HTMLCanvasElement} canvas
+   */
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.environment = new CityEnvironment();
+
+    this.canvas.width = CONFIG.CANVAS_WIDTH;
+    this.canvas.height = CONFIG.CANVAS_HEIGHT;
+    this.ctx.imageSmoothingEnabled = false;
+  }
+
+  /**
+   * Renders the current frame.
+   * @param {{ elapsedTime: number, fps: number }} state
+   */
+  render(state) {
+    const { ctx } = this;
+    const { COLORS } = CONFIG;
+
+    this.environment.render(ctx, state.elapsedTime);
+
+    // Basic HUD / status text
+    ctx.fillStyle = COLORS.TEXT;
+    ctx.font = "bold 20px system-ui, sans-serif";
+    ctx.fillText("ROOFTOP COURIER", 24, 38);
+
+    ctx.fillStyle = COLORS.ACCENT;
+    ctx.font = "14px monospace";
+    ctx.fillText(`FPS: ${state.fps} | Time: ${state.elapsedTime.toFixed(1)}s`, 24, 62);
+  }
+}
