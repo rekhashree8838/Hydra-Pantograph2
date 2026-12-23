@@ -24,6 +24,7 @@ export class Courier {
     this.facing = 1; // 1 = right, -1 = left
     this.onGround = false;
     this.runTimer = 0;
+    this.carriedPackages = 0;
   }
 
   /**
@@ -167,6 +168,26 @@ export class Courier {
     // Goggles / eye
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(x + 16, y + 7, 4, 3);
+
+    // Carried package(s) stacked on the courier's backpack
+    if (this.carriedPackages > 0) {
+      const boxW = 12;
+      const boxH = 10;
+      const bounce = this.onGround && Math.abs(this.vx) > 5 ? Math.abs(Math.sin(this.runTimer)) * 2 : 0;
+      const visibleCount = Math.min(this.carriedPackages, 4);
+
+      for (let i = 0; i < visibleCount; i++) {
+        const bx = x - 2;
+        const by = y + 4 - i * (boxH + 1) - Math.round(bounce);
+
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(bx, by, boxW, 3);
+        ctx.fillStyle = "#fef3c7";
+        ctx.fillRect(bx + 5, by, 2, boxH);
+      }
+    }
 
     ctx.restore();
   }

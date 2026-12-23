@@ -89,6 +89,7 @@ export class Game {
     for (const pkg of this.packages) {
       if (pkg.checkCollision(this.courier)) {
         this.state.packagesCollected += 1;
+        this.courier.carriedPackages += 1;
         this.pickupEffects.push(
           new PickupEffect(pkg.x + pkg.width / 2, pkg.y + pkg.height / 2)
         );
