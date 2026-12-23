@@ -13,6 +13,7 @@ export class Game {
    * @param {HTMLCanvasElement} canvas
    */
   constructor(canvas) {
+    this.canvas = canvas;
     this.renderer = new Renderer(canvas);
     this.input = new InputHandler();
 
@@ -23,7 +24,7 @@ export class Game {
     this.state = {
       elapsedTime: 0,
       fps: 0,
-      status: "playing", // "playing" | "lost" | "won"
+      status: "playing", // "playing" | "level_complete" | "lost" | "won"
       lossReason: "",
       level: 1,
       score: 0,
@@ -33,6 +34,9 @@ export class Game {
       totalPackages: 0,
       deliveryMessage: null,
     };
+
+    this._onCanvasClick = this._onCanvasClick.bind(this);
+    this.canvas.addEventListener("click", this._onCanvasClick);
 
     this.loadLevel(1);
 
@@ -78,6 +82,34 @@ export class Game {
     this.state.packagesCollected = 0;
     this.state.packagesDelivered = 0;
     this.state.totalPackages = this.packages.length;
+  }
+
+  /**
+   * Resets the entire game back to Level 1 with zero score.
+   */
+  restartGame() {
+    this.state.score = 0;
+    this.state.deliveryMessage = null;
+    this.loadLevel(1);
+  }
+
+  _onCanvasClick(e) {
+    if (this.state.status === "playing") return;
+
+    const rect = this.canvas.getBoundingClientRect();
+    const scaleX = CONFIG.CANVAS_WIDTH / rect.width;
+    const scaleY = CONFIG.CANVAS_HEIGHT / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top) * scaleY;
+
+    const btn = this.renderer.getActionButtonBounds();
+    if (mx >= btn.x && mx <= btn.x + btn.w && my >= btn.y && my <= btn.y + btn.h) {
+      if (this.state.status === "level_complete") {
+        this.loadLevel(2);
+      } else {
+        this.restartGame();
+      }
+    }
   }
 
   /**
@@ -127,13 +159,10 @@ export class Game {
     this.state.elapsedTime += dt;
 
     if (this.state.status !== "playing") {
-      if (this.input.keys.has("KeyR") || this.input.keys.has("Enter")) {
-        if (this.state.status === "won") {
-          this.state.score = 0;
-          this.loadLevel(1);
-        } else {
-          this.loadLevel(this.state.level);
-        }
+      if (this.state.status === "level_complete" && (this.input.keys.has("Enter") || this.input.keys.has("Space"))) {
+        this.loadLevel(2);
+      } else if (this.input.keys.has("KeyR") || (this.state.status !== "level_complete" && this.input.keys.has("Enter"))) {
+        this.restartGame();
       }
       this._updateFps(dt);
       return;
@@ -199,11 +228,7 @@ export class Game {
 
         if (this.state.packagesDelivered >= this.state.totalPackages) {
           if (this.state.level === 1) {
-            this.loadLevel(2);
-            this.state.deliveryMessage = {
-              text: "Level 2: Shifting Rooftops!",
-              timer: 2.5,
-            };
+            this.state.status = "level_complete";
           } else {
             this.state.status = "won";
           }

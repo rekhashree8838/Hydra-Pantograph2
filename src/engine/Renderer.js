@@ -87,23 +87,44 @@ export class Renderer {
       ctx.restore();
     }
 
-    if (state.status === "lost" || state.status === "won") {
+    if (state.status !== "playing") {
       this._drawEndOverlay(ctx, width, CONFIG.CANVAS_HEIGHT, state);
     }
   }
 
+  getActionButtonBounds() {
+    return {
+      x: CONFIG.CANVAS_WIDTH / 2 - 90,
+      y: CONFIG.CANVAS_HEIGHT / 2 + 42,
+      w: 180,
+      h: 38,
+    };
+  }
+
   _drawEndOverlay(ctx, width, height, state) {
     const isWin = state.status === "won";
+    const isLevelComplete = state.status === "level_complete";
+
     ctx.save();
-    ctx.fillStyle = "rgba(9, 13, 30, 0.78)";
+    ctx.fillStyle = "rgba(9, 13, 30, 0.8)";
     ctx.fillRect(0, 0, width, height);
 
     ctx.textAlign = "center";
-    ctx.fillStyle = isWin ? "#34d399" : "#f87171";
-    ctx.font = "bold 36px system-ui, sans-serif";
-    ctx.fillText(isWin ? "ALL DELIVERIES COMPLETE!" : "GAME OVER", width / 2, height / 2 - 36);
+    if (isLevelComplete) {
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 34px system-ui, sans-serif";
+      ctx.fillText("LEVEL 1 COMPLETE!", width / 2, height / 2 - 36);
+    } else if (isWin) {
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 34px system-ui, sans-serif";
+      ctx.fillText("VICTORY! ALL DELIVERIES COMPLETE!", width / 2, height / 2 - 36);
+    } else {
+      ctx.fillStyle = "#f87171";
+      ctx.font = "bold 36px system-ui, sans-serif";
+      ctx.fillText("GAME OVER", width / 2, height / 2 - 36);
+    }
 
-    if (!isWin && state.lossReason) {
+    if (state.status === "lost" && state.lossReason) {
       ctx.fillStyle = "#fca5a5";
       ctx.font = "16px system-ui, sans-serif";
       ctx.fillText(state.lossReason, width / 2, height / 2 - 6);
@@ -111,15 +132,25 @@ export class Renderer {
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 18px monospace";
-    ctx.fillText(`FINAL SCORE: ${state.score}`, width / 2, height / 2 + 24);
+    ctx.fillText(`SCORE: ${state.score}`, width / 2, height / 2 + 22);
 
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "14px monospace";
+    // Clickable action button
+    const btn = this.getActionButtonBounds();
+    ctx.fillStyle = isLevelComplete ? "#0284c7" : "#059669";
+    ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 14px monospace";
+    ctx.textBaseline = "middle";
     ctx.fillText(
-      isWin ? "Press R or Enter to Play Again" : "Press R or Enter to Restart",
+      isLevelComplete ? "NEXT LEVEL (ENTER)" : "RESTART (R)",
       width / 2,
-      height / 2 + 56
+      btn.y + btn.h / 2
     );
+
     ctx.restore();
   }
 
